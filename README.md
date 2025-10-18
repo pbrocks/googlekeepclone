@@ -2,7 +2,7 @@
 
 A minimal *Clone* of [Google Keep](https://keep.google.com) written in [ReactJS](https://reactjs.org/) with [Material UI Components](https://material-ui.com/), themed to look exactly like *Google Keep*, with complex features like sharing, archiving, reminders etc. shoved away. The backend is a [GraphQL](https://graphql.org/) server written in [Golang](https://golang.org/), with data persisted in [SQLite](https://sqlite.org) DB file, via [GORM](https://gorm.io). The server implementation is complete with *Cookie based Authentication*, implemented using [Authboss](https://github.com/volatiletech/authboss).
 
-![Docker Image CI](https://github.com/anselm94/googlekeepclone/workflows/Docker%20Image%20CI/badge.svg)
+![Docker Image CI](https://github.com/pbrocks/googlekeepclone/workflows/Docker%20Image%20CI/badge.svg)
 
 <div align="center">
 
@@ -41,7 +41,7 @@ A minimal *Clone* of [Google Keep](https://keep.google.com) written in [ReactJS]
 
 <div align="center">
 
-  [![Preview Button](./docs/preview-button.png)](https://googlekeep-anselm94.herokuapp.com/)
+  [![Preview Button](./docs/preview-button.png)](https://googlekeep-pbrocks.herokuapp.com/)
 
 </div>
 
@@ -151,7 +151,7 @@ The **Deployment** is through a muti-stage Docker build, which facilitates build
 1) Clone the Git repository
 
 ```sh
-git clone https://github.com/anselm94/googlekeepclone.git
+git clone https://github.com/pbrocks/googlekeepclone.git
 ```
 
 2) CD into the folder
@@ -163,23 +163,23 @@ cd googlekeepclone
 3) Build a docker image containing all the web resources and server executable
 
 ```sh
-docker build -t anselm94/googlekeepclone .
+docker build -t pbrocks/googlekeepclone .
 ```
 
 4) Run the Docker image as a container
 
 ```sh
-docker run -p 8080:8080 -e PORT=8080 anselm94/googlekeepclone:latest
+docker run -p 8282:8282 -e PORT=8282 pbrocks/googlekeepclone:latest
 ```
 
-5) Open the URL in browser - https://localhost:8080
+5) Open the URL in browser - http://localhost:8282
 
 ### Method 2: Manual
 
 1) Clone the Git repository
 
 ```sh
-git clone https://github.com/anselm94/googlekeepclone.git
+git clone https://github.com/pbrocks/googlekeepclone.git
 ```
 
 2) CD into the Web folder
@@ -191,7 +191,7 @@ cd googlekeepclone/web
 3) Install Node dependencies (Install [NodeJS](https://nodejs.org/en/download/) in prior) and build the resources into `/build` folder
 
 ```
-EXPORT REACT_APP_WEBSOCKET_ENDPOINT=ws://localhost:8080/query
+EXPORT REACT_APP_WEBSOCKET_ENDPOINT=ws://localhost:8282/query
 npm install
 npm run build
 ```
@@ -201,7 +201,7 @@ npm run build
 ```
 cd ..
 export HOST=http://localhost
-export PORT=3000
+export PORT=3200
 export STATIC_DIR=web/build
 export DB_FILE=keepclone.db
 export COOKIE_STORE_KEY=$(uuidgen | base64)
@@ -210,15 +210,15 @@ go run ./cmd/server/main.go
 ```
 
 5) Open the URL in browser - 
-  - Root - http://localhost:3000
-  - GraphQL Playground - http://localhost:3000/playground
+  - Root - http://localhost:3200
+  - GraphQL Playground - http://localhost:3200/playground
 
 ## Development
 
 1) Clone the Git repository
 
 ```sh
-git clone https://github.com/anselm94/googlekeepclone.git
+git clone https://github.com/pbrocks/googlekeepclone.git
 ```
 
 2) Download and Install [Visual Studio Code](https://code.visualstudio.com/)
@@ -231,7 +231,7 @@ git clone https://github.com/anselm94/googlekeepclone.git
 
     * Press 'Ctrl + Shift + P' -> 'Tasks: Run tasks' -> Select 'Start React server'
 
-5) Launches https://localhost:3000 in the browser
+5) Launches http://localhost:3200 in the browser
 
 ## License
 
