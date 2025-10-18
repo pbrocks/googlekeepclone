@@ -1,3 +1,4 @@
+// ./go.mod
 module github.com/anselm94/googlekeepclone
 
 go 1.16

@@ -1,4 +1,6 @@
-# Build Go module
+# -------------------------
+# Stage 1: Build Go backend
+# -------------------------
 FROM golang:1.16 AS gobuilder
 WORKDIR /app
 COPY ./server ./server
@@ -9,27 +11,45 @@ COPY go.sum .
 RUN go mod download
 RUN go build -o bin/server ./cmd/server
 
-# Build Web resources
-FROM node:14.16.1 AS webbuilder
+# -------------------------
+# Stage 2: Build React frontend (Snowpack)
+# -------------------------
+FROM node:18.18.0 AS webbuilder
 WORKDIR /web
-COPY /web .
-# Use a build-time argument for the WebSocket endpoint.
-# Default is set for local development.
+
+# Copy package.json first for caching
+COPY ./web/package*.json ./
+
+# Install dependencies, ignoring peer deps conflicts
+RUN npm install --legacy-peer-deps
+
+# Copy the rest of the frontend
+COPY ./web ./
+
+# Set build-time WebSocket endpoint
 ARG REACT_APP_WEBSOCKET_ENDPOINT="ws://localhost:8282/query"
 ENV REACT_APP_WEBSOCKET_ENDPOINT=${REACT_APP_WEBSOCKET_ENDPOINT}
-RUN npm install
+
+# Build static files
 RUN npm run build
 
-# Build final image
-# Need to use Golang image, as SQLite requires CGO,
-# and cannot be created a standalone executable
+# -------------------------
+# Stage 3: Final runtime image
+# -------------------------
 FROM golang:1.16
 WORKDIR /
-COPY --from=gobuilder /app/bin/ ./
-COPY --from=webbuilder /web/build ./static
+
+# Copy Go server
+COPY --from=gobuilder /app/bin/server ./server
+
+# Copy React build
+COPY --from=webbuilder /web/build /static
+
+# Copy startup script
 COPY run.sh .
-RUN apt-get update && apt-get install -y uuid-runtime
-# The HOST and PORT should be set at runtime, not build time.
-# This makes the image portable.
+
+# Install Bash, uuid-runtime, sqlite3
+RUN apt-get update && apt-get install -y bash uuid-runtime sqlite3
+
 EXPOSE 8282
-CMD ["sh", "run.sh"]
+CMD ["bash", "run.sh"]

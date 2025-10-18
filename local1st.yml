@@ -1,0 +1,23 @@
+# ./local1st.yml
+
+services:
+  googlekeepclone:
+    image: pbrocks/googlekeepclone:latest
+    container_name: googlekeepclone
+    ports:
+      - "8282:8282"
+    environment:
+      # Runtime configuration
+      HOST: "http://localhost"
+      PORT: "8282"
+      PRODUCTION: ""  # Leave empty for dev; set to "1" in production
+      DB_FILE: "/data/keepclone.db"
+      STATIC_DIR: "/static"
+
+      # Security keys (can override with .env)
+      COOKIE_STORE_KEY: "${COOKIE_STORE_KEY:-$(uuidgen | base64)}"
+      SESSION_STORE_KEY: "${SESSION_STORE_KEY:-$(uuidgen | base64)}"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
+    command: [ "sh", "run.sh" ]

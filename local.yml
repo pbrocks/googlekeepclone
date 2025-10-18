@@ -1,0 +1,17 @@
+# ./local.yml
+
+services:
+  googlekeepclone:
+    build: .
+    container_name: googlekeepclone
+    ports:
+      - "8282:8282"
+    environment:
+      HOST: "http://0.0.0.0"
+      PORT: "8282"
+      STATIC_DIR: "/static"
+      DB_FILE: "/data/keepclone.db"
+      PRODUCTION: ""   # set "1" in production
+    volumes:
+      - ./data:/data   # SQLite persistence
+    restart: unless-stopped
