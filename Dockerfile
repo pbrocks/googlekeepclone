@@ -13,7 +13,10 @@ RUN go build -o bin/server ./cmd/server
 FROM node:14.16.1 AS webbuilder
 WORKDIR /web
 COPY /web .
-ENV REACT_APP_WEBSOCKET_ENDPOINT="wss://googlekeep-anselm94.herokuapp.com/query"
+# Use a build-time argument for the WebSocket endpoint.
+# Default is set for local development.
+ARG REACT_APP_WEBSOCKET_ENDPOINT="ws://localhost:8282/query"
+ENV REACT_APP_WEBSOCKET_ENDPOINT=${REACT_APP_WEBSOCKET_ENDPOINT}
 RUN npm install
 RUN npm run build
 
@@ -26,6 +29,7 @@ COPY --from=gobuilder /app/bin/ ./
 COPY --from=webbuilder /web/build ./static
 COPY run.sh .
 RUN apt-get update && apt-get install -y uuid-runtime
-ENV HOST=https://googlekeep-anselm94.herokuapp.com
-EXPOSE 80
+# The HOST and PORT should be set at runtime, not build time.
+# This makes the image portable.
+EXPOSE 8282
 CMD ["sh", "run.sh"]
